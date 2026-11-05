@@ -15,4 +15,4 @@
 
 module load perl
 
-perl GetCircular.pl /pl/active/Viralogue/final_contigs/C_albicans/C_albicans_negative_contigs.fna
+perl GetCircular.pl /scratch/alpine/fhasan1@xsede.org/C_auris_DNA_negative_contigs.fna

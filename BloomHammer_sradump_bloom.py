@@ -315,4 +315,5 @@ with open(BLASTNucleotide, 'r') as BLASTN:
 
 
             print("SRA deleted", j)
+        j += 1
             

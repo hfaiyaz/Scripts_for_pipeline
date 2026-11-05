@@ -15,4 +15,4 @@
 
 module load emboss
 
-python3 getorf.py /pl/active/Viralogue/final_contigs/C_albicans/C_albicans_negative_contigs.fna /pl/active/Viralogue/C_albicans_trasnlated_333aa_contigs.fa
+python3 getorf.py /scratch/alpine/fhasan1@xsede.org/C_auris_DNA_negative_contigs.fna /pl/active/Viralogue/C_auris_DNA_trasnlated_333aa_contigs.fa
