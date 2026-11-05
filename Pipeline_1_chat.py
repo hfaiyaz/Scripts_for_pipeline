@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 import glob
 
-Dir = '/scratch/alpine/fhasan1@xsede.org/C_auris'
+Dir = '/scratch/alpine/$USER/C_auris'
 
 
 BLASTNucleotide = sys.argv[1]
@@ -43,7 +43,7 @@ with open(BLASTNucleotide, 'r') as BLASTN:
 
             if final_contigs.is_file():
                 print("final.contigs.fa already exists")
-                rm_pattern_1 = glob.glob("/scratch/alpine/fhasan1@xsede.org/C_auris/" + accession + "*.*")
+                rm_pattern_1 = glob.glob("/scratch/alpine/$USER/C_auris/" + accession + "*.*")
                 my_og_delete_cmd = ["rm"] + rm_pattern_1
                 try:
                     subprocess.run(my_og_delete_cmd, check = True)
@@ -54,7 +54,7 @@ with open(BLASTNucleotide, 'r') as BLASTN:
                 continue
             
             else:
-                rm_pattern_1 = glob.glob("/scratch/alpine/fhasan1@xsede.org/C_auris/" + accession + "*")
+                rm_pattern_1 = glob.glob("/scratch/alpine/$USER/C_auris/" + accession + "*")
                 my_og_delete_cmd = ["rm", "-r"] + rm_pattern_1
                 try:
                     subprocess.run(my_og_delete_cmd, check = True)
@@ -257,7 +257,7 @@ with open(BLASTNucleotide, 'r') as BLASTN:
             # ==========================================================
             
             if Path(pe_item).is_file():
-                bloom_summary = "/scratch/alpine/fhasan1@xsede.org/C_auris/" + accession + "_1.fastq_out_summary.tsv"
+                bloom_summary = "/scratch/alpine/$USER/C_auris/" + accession + "_1.fastq_out_summary.tsv"
                 with open(bloom_summary, "r") as bloomf:
                     for line  in bloomf:
                         if "noMatch" in line:
@@ -265,7 +265,7 @@ with open(BLASTNucleotide, 'r') as BLASTN:
                             print(accession, "noMatch rate:", line[4])
                             if float(line[4]) > 0.2 or float(line[4]) == 0:
                                 bloom_too_big = True
-                                rm_pattern_2 = glob.glob("/scratch/alpine/fhasan1@xsede.org/C_auris/" + accession + "*.*")
+                                rm_pattern_2 = glob.glob("/scratch/alpine/$USER/C_auris/" + accession + "*.*")
                                 print(rm_pattern_2)
                                 my_bloom_delete_cmd =  ["rm"] + rm_pattern_2
                                 my_sra_delete_cmd = ["rm",pe_item, item2]
@@ -281,7 +281,7 @@ with open(BLASTNucleotide, 'r') as BLASTN:
                                 
             
             else:
-                bloom_summary = "/scratch/alpine/fhasan1@xsede.org/C_auris/" + accession + ".fastq_out_summary.tsv"
+                bloom_summary = "/scratch/alpine/$USER/C_auris/" + accession + ".fastq_out_summary.tsv"
                 with open(bloom_summary, "r") as bloomf:
                     for line  in bloomf:
                         if "noMatch" in line:
@@ -289,7 +289,7 @@ with open(BLASTNucleotide, 'r') as BLASTN:
                             print(accession, "noMatch rate:", line[4])
                             if float(line[4]) > 0.2 or float(line[4]) == 0:
                                 bloom_too_big = True
-                                rm_pattern_2 = glob.glob("/scratch/alpine/fhasan1@xsede.org/C_auris/" + accession + "*.*")
+                                rm_pattern_2 = glob.glob("/scratch/alpine/$USER/C_auris/" + accession + "*.*")
                                 print(rm_pattern_2)
                                 my_bloom_delete_cmd = ["rm"] + rm_pattern_2
                                 my_sra_delete_cmd = ["rm", se_item]
@@ -469,8 +469,8 @@ with open(BLASTNucleotide, 'r') as BLASTN:
              # ==========================================================
             # Delete SRA cache
             # ==========================================================
-            cache1 = Path("/scratch/alpine/fhasan1@xsede.org/sra/sra/" + accession + ".sra")
-            cache2 = Path("/scratch/alpine/fhasan1@xsede.org/sra/sra/" + accession + ".sra.cache")
+            cache1 = Path("/scratch/alpine/$USER/sra/sra/" + accession + ".sra")
+            cache2 = Path("/scratch/alpine/$USER/sra/sra/" + accession + ".sra.cache")
             
             if not cache1.is_file() and not cache2.is_file():
                 pass
