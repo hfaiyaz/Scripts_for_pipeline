@@ -7,8 +7,9 @@ hmm_reference = sys.argv[1]
 hmm_file = sys.argv[2]
 num_cpus = sys.argv[3]
 out_file = sys.argv[4]
+out_txt = sys.argv[5]
 
-hmm_cmd = ["hmmscan","--incE", "0.00001", "-o", out_file, "--cpu",str(num_cpus), hmm_reference, hmm_file]
+hmm_cmd = ["hmmscan","--incE", "0.00001", "--domtblout", out_file, "-o", out_txt, "--cpu",str(num_cpus), hmm_reference, hmm_file]
 
 try:
     subprocess.run(hmm_cmd,check=True)

@@ -1,33 +1,32 @@
-
 #!/bin/sh
 
 #SBATCH --nodes=1
 #SBATCH --qos=cpu-normal
 #SBATCH --partition=acpu
 #SBATCH --time=12:00:00
-#SBATCH --mem=256G
+#SBATCH --mem=64G
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=12
 #SBATCH --account=amc-general
-#SBATCH --job-name=host_blastn_C_auris_DNA
-#SBATCH --output=./data/host_blastn_C_auris_DNA_%J.out
+#SBATCH --job-name=nt_blastn_C_albicans_negative_CircularContigs
+#SBATCH --output=./data/nt_blastn_C_albicans_negative_CircularContigs_%J.out
 #SBATCH --mail-user=faiyaz.hasan@cuanschutz.edu
 #SBATCH --mail-type=BEGIN
 #SBATCH --mail-type=END
 
 set -eu
 
-QUERY="/scratch/alpine/fhasan1@xsede.org/C_auris_DNA_all_contigs_unique.fna"
-DB="/pl/active/Viralogue/blastdb/candida_auris/C_auris_B8441"
+QUERY="/scratch/alpine/fhasan1@xsede.org/C_albicans_negative_CircularContigs.fa"
+SUBJECT ="/pl/active/Viralogue/blastdb/nt/nt"
 
-OUT="C_auris_DNA_blastn_results_unique.tsv"
-NEGATIVE="C_auris_DNA_negative_contigs.fna"
+OUT="C_albicans_negative_CircularContigs_blastn_results_unique.tsv"
+NEGATIVE="C_albicans_negative_CircularContigs_contigs_nt.fna"
 
 echo "Starting BLASTN..."
 
 ~/software/ncbi-blast-2.17.0+/bin/blastn \
     -query "$QUERY" \
-    -db "$DB" \
+    -subject "$SUBJECT" \
     -out "$OUT" \
     -outfmt '6 qseqid sseqid pident length qlen qcovs mismatch gapopen qstart qend sstart send evalue bitscore' \
     -evalue 1e-5 \

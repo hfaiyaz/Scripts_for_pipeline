@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import csv
@@ -12,12 +11,12 @@ import xml.etree.ElementTree as ET
 # USER-DEFINED VARIABLES
 # ==========================================
 
-INPUT = "c_albicans_diamond_results.csv"
-OUTPUT = "c_albicans_diamond_annotated.tsv"
+INPUT = "/scratch/alpine/fhasan1@xsede.org/C_neoformans_diamond_results.tsv"
+OUTPUT = "/scratch/alpine/fhasan1@xsede.org/C_neoformans_diamond_annotated_results.tsv"
 
-CHECKPOINT = "c_albicans_ncbi_checkpoint.tsv"
-MISSING = "c_albicans_unmatched_proteins.txt"
-FAILED_BATCHES = "c_albicans_ncbi_failed_batches.txt"
+CHECKPOINT = "/scratch/alpine/fhasan1@xsede.org/C_neoformans_ncbi_checkpoint.tsv"
+MISSING = "/scratch/alpine/fhasan1@xsede.org/C_neoformans_unmatched_proteins.txt"
+FAILED_BATCHES = "/scratch/alpine/fhasan1@xsede.org/C_neoformans_ncbi_failed_batches.txt"
 
 EMAIL = "faiyaz.hasan@cuanschutz.edu"
 

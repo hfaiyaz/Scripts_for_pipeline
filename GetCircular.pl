@@ -5,7 +5,7 @@ use warnings;
 my$File = $ARGV[0];
 
 open(INPUT, "$File") or die "$!";
-open(OUTPUT, ">C_auris_DNA_negative_CircularContigs.fa");
+open(OUTPUT, ">C_neoformans_circular contigs.fna");
 my$Label;
 while(defined(my$line = <INPUT>)){
 	chomp($line);

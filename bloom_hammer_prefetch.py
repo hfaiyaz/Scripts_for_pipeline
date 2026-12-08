@@ -20,14 +20,15 @@ def run_command(
 ) -> bool:
     """Runs a subprocess command. Returns True if the run was successful, and false otherwise."""
     try:
-        subprocess.run(cmd,
+        curr_run = subprocess.run(cmd,
                         stdin=stdin_redirect,
                         stdout=stdout_redirect,
                         check=check_state,
                         capture_output=cap_out)
+        print(curr_run.stdout,curr_run.stderr)
         return True
     except subprocess.CalledProcessError as run_error:
-        print(run_error.stderr,f"failed at {step}")
+        print(run_error.stdout,run_error.stderr,f"failed at {step}")
         if extra_error is not None:
             print(extra_error)
         return False
@@ -39,8 +40,8 @@ class SampleAccession:
 
     def __init__(self, acc, n_cores, b_filter, output_path, overwrite:bool=False):
         #GET WAY TO SET AUTOMATICALLY
-        BASE = Path(os.path.expandvars('/scratch/alpine/$USER'))
-        DIR = Path(os.path.expandvars(output_path)) 
+        self.BASE = Path(os.path.expandvars('/scratch/alpine/$USER'))
+        self.DIR = Path(os.path.expandvars(output_path)) 
     
         self._accession: str = acc
         self._paired = False
@@ -48,9 +49,8 @@ class SampleAccession:
         self.bloom_filter = b_filter
         self.bloom_prefix = str(self.DIR) + '/' + self._accession + "_out"
         self.bloom_out = []
-        self.star_filter = star_filter
         self.final_contigs = Path(self.DIR / self._accession / "final.contigs.fa")
-        self.cores = n_cores
+        self.cores = str(n_cores)
         self.overwrite = overwrite
 
     @property
@@ -154,10 +154,10 @@ class SampleAccession:
             rm_base = ["rm","-r"]
         else:
             rm_base = ["rm"]
-        if type(files_to_delete) is list:
-            rm_cmd = rm_base + files_to_delete
+        if isinstance(files_to_delete, list):
+            rm_cmd = rm_base + [str(f) for f in files_to_delete]
         else:
-            rm_cmd = rm_base.append(files_to_delete)
+            rm_cmd = rm_base + [str(files_to_delete)]
 
         rm_run = run_command(rm_cmd,
                     step=delete_step,
@@ -170,13 +170,7 @@ class SampleAccession:
     ############# PIPELINE STEPS ##################
 
     def _sra_dump(self,stop_here:bool=False):
-        prefetch_cmd = ['prefetch',self.accession,'-O',self.DIR,'--max-size','10T']
-        sra_cmd = ['fasterq-dump',self.accession,'--split-files','-e',str(self.cores),'-O',self.DIR]
-        prefetch_run = run_command(
-            prefetch_cmd,
-            step="SRA Prefetch",
-            check_state=True,
-            extra_error=f"Prefetch not completed: pipeline continuing...")
+        sra_cmd = ['sracha', 'get', self.accession, '-O', self.DIR, '--threads', self.cores]
         
         sra_run = run_command(
             sra_cmd,
@@ -185,7 +179,7 @@ class SampleAccession:
             extra_error=f"SRADump could not be completed, see specific error for more details.")
         
         self._check_file_exists(prefix=self._accession,
-                                ending=".fastq",
+                                ending=".fastq.gz",
                                 list_to_add=self.fq)
         if self.fq != []:
             print("Files found on disk and added. Continuing...")
@@ -294,7 +288,7 @@ class SampleAccession:
                     print(f"{self._accession} noMatch rate: {nm_line[4]}")
                     if float(nm_line[4]) > thresh:
                         #deletes ALL files associated with the accession, will not touch folders in current state
-                        rm_pattern = glob.glob(self.DIR + self._accession + "*.*")
+                        rm_pattern = glob.glob(str(self.DIR / f"{self._accession}*.*"))
                         my_bloom_delete_cmd = ["rm"] + rm_pattern
                         print(f"Files to be deleted: {rm_pattern}")
                         bloom_thresh_delete = run_command(my_bloom_delete_cmd,
@@ -423,15 +417,15 @@ class SampleAccession:
             else:
                 print(f"bloom thresholding complete")
                 
-            #sra_delete = self._delete_files("SRA FQ Delete",self.fq)
-            #if not sra_delete:
-            #    return iter + 1
+            sra_delete = self._delete_files("SRA FQ Delete",self.fq)
+            if not sra_delete:
+                return iter + 1
                 
             print(f"Complete Bloom filtering and thresholding completed in {time.time() - start_bloom} seconds")
         else:
             print("Found bloom filtering files, continuing...")
         
-        #print("SRA Files deleted, continuing with MEGAHIT")
+        print("SRA Files deleted, continuing with MEGAHIT")
 
         start_megahit = time.time()
         megahit = self._megahit_assembly()
@@ -440,12 +434,10 @@ class SampleAccession:
             return iter + 1
 
         print(f"MEGAHIT completed in {time.time() - start_megahit} seconds.")
-        return self.bloom_out
         delete_mh_folder = self._delete_folder_subcontents()
         if not delete_mh_folder:
             return iter + 1
         delete_extraneous_files = self._delete_files("Bloom and summary delete",glob_accession=True)
-        
         
         return self.final_contigs
 
@@ -457,6 +449,7 @@ catch = int(sys.argv[2]) - 1
 num_jobs = int(sys.argv[3])
 num_cores = int(sys.argv[4])
 bloom_filter_reference = sys.argv[5]
+output_dir = sys.argv[6]
 
 with open(sample_list, 'r') as acc_list:
     j = 0
@@ -471,7 +464,8 @@ with open(sample_list, 'r') as acc_list:
 
             sample = SampleAccession(acc=array[0],
                                      n_cores=num_cores,
-                                     b_filter=bloom_filter_reference)
+                                     b_filter=bloom_filter_reference,
+                                     output_path = output_dir)
 
             print(f"Now processing sample {sample.accession}\n")
 

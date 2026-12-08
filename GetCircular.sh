@@ -3,16 +3,14 @@
 #SBATCH --nodes=1
 #SBATCH --qos=cpu-normal
 #SBATCH --partition=acpu
-#SBATCH --time=2:00:00
-#SBATCH --mem=24G
-#SBATCH --ntasks=2
+#SBATCH --time=16:00:00
+#SBATCH --mem=4G
+#SBATCH --ntasks=1
 #SBATCH --account=amc-general
-#SBATCH --job-name=GetCicrular_C_albicans_negative
-#SBATCH --output=./data/GetCicrular_C_albicans_negative_%J.out
+#SBATCH --job-name=GetCicrular_C_neo_exhaustive
+#SBATCH --output=./data/GetCicrular_C_neo_exhaustive_%J.out
 #SBATCH --mail-user=faiyaz.hasan@cuanschutz.edu
 #SBATCH --mail-type=BEGIN
 #SBATCH --mail-type=END
 
-module load perl
-
-perl GetCircular.pl /scratch/alpine/fhasan1@xsede.org/C_auris_DNA_negative_contigs.fna
+python3 /scratch/alpine/fhasan1@xsede.org/get_circular_exhaustive.py /scratch/alpine/fhasan1@xsede.org/C_neoformans_triple_noMatch.fasta /scratch/alpine/fhasan1@xsede.org/C_neoformans_circular_exhaustive.fna
